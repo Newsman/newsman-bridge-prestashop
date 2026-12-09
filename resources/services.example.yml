@@ -1,0 +1,35 @@
+# Service definitions for a PrestaShop module that uses the NewsMAN SDK. The same file works on
+# PrestaShop 8 (Symfony 4.4) and PrestaShop 9 (Symfony 6.4).
+#
+# Copy it to config/common.yml in your module, rename "mymodule" and the configuration keys,
+# and import it from the files PrestaShop reads:
+#
+#   config/services.yml           imports: [{ resource: ./common.yml }]    back office (Symfony)
+#   config/front/services.yml     imports: [{ resource: ../common.yml }]   front office
+#
+# Service ids are shared by all the modules of a shop: start yours with the name of your module.
+
+services:
+  _defaults:
+    # Needed for $this->get('mymodule.newsman') in a module, a hook or a front controller.
+    public: true
+    # With the two lines below, a class of this file that asks for
+    # Newsman\Sdk\ClientProviderInterface in its constructor gets the provider of this module.
+    # Uncomment them once such a class is defined in this file: a binding nobody uses is an error.
+    # autowire: true
+    # bind: { Newsman\Sdk\ClientProviderInterface: '@mymodule.newsman' }
+
+  mymodule.newsman.logger:
+    class: Newsman\Bridge\PrestaShop\PrestaShopLogAdapter
+    # The lowest level written to Advanced Parameters > Logs, and the "object type" of the entries.
+    arguments: ['warning', 'MyModule']
+
+  mymodule.newsman:
+    class: Newsman\Bridge\PrestaShop\ClientProvider
+    arguments:
+      - 'MYMODULE_NEWSMAN_USER_ID'      # the configuration keys your module saves
+      - 'MYMODULE_NEWSMAN_API_KEY'
+      - 'my-module/1.2.0'               # names your module in the API calls
+      - '@mymodule.newsman.logger'
+
+  # MyModule\Service\NewsletterSync: ~
